@@ -555,14 +555,16 @@
           <pre class="code-block"><code>from omnitrace import OmniTracer
 
 tracer = OmniTracer(model_name="Qwen/Qwen2.5-Omni-7B")
+
 # Example: audio input
 sample = {
-    "prompt": "Answer the question based on the audio provided. Explain your reasoning step by step.\n",
+    "prompt": "Answer the question based on the audio provided. Explain your reasoning step by step.",
     "question": [
         {"text": "What was the last sound in the sequence?\nA. footsteps\nB. dog_barking\nC. camera_shutter_clicking\nD. tapping_on_glass"},
         {"audio": "examples/media/b7701ab1-c37e-49f2-8ad9-7177fe0465e9.wav"}
     ],
 }
+
 result = tracer.trace(sample)</code></pre>
         </div>
       </div>
