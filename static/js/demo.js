@@ -16,21 +16,21 @@ document.addEventListener("DOMContentLoaded", function () {
     input_images: [
       {
         chunk_id: 0,
-        src: "images/demo/-288980723939800020.jpg",
+        src: "static/image/demo/-288980723939800020.jpg",
         boxes: [
           { id: "painting", x: 58, y: 20, w: 28, h: 52 }
         ]
       },
       {
         chunk_id: 1,
-        src: "images/demo/8846049217870534914.jpg",
+        src: "static/image/demo/8846049217870534914.jpg",
         boxes: [
           { id: "convalescent", x: 36, y: 18, w: 24, h: 58 }
         ]
       },
       {
         chunk_id: 2,
-        src: "images/demo/-4402135406098345009.jpg",
+        src: "static/image/demo/-4402135406098345009.jpg",
         boxes: [
           { id: "wounded-angel", x: 28, y: 16, w: 42, h: 62 }
         ]
@@ -68,14 +68,15 @@ document.addEventListener("DOMContentLoaded", function () {
   const generationPanel = document.getElementById("generation-panel");
 
   function renderTextChunks() {
+    textPanel.innerHTML = "";
     demoData.input_text_chunks.forEach(chunk => {
-      const span = document.createElement("span");
-      span.className = "input-text-chunk";
-      span.dataset.chunkId = chunk.chunk_id;
-      span.textContent = chunk.text;
-      textPanel.appendChild(span);
+        const span = document.createElement("span");
+        span.className = "input-text-chunk";
+        span.dataset.chunkId = chunk.chunk_id;
+        span.textContent = chunk.text;
+        textPanel.appendChild(span);
     });
-  }
+    }
 
   function renderImages() {
     demoData.input_images.forEach(image => {
