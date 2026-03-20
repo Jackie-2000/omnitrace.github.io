@@ -432,6 +432,32 @@
     <div class="columns is-centered">
       <div class="column is-four-fifths">
         <h2 class="title is-3 has-text-centered section-title">How OmniTrace Works</h2>
+        <div class="columns is-variable is-6">
+          <!-- LEFT: INPUT SOURCES -->
+          <div class="column is-7">
+            <div class="soft-box">
+              <h3 class="title is-5">Input sources</h3>
+
+              <div class="source-group">
+                <p class="source-label">Text</p>
+                <div id="input-text-panel" class="input-text-panel"></div>
+              </div>
+
+              <div class="source-group">
+                <p class="source-label">Images</p>
+                <div id="input-image-panel" class="input-image-panel"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT: GENERATION -->
+          <div class="column is-5">
+            <div class="soft-box">
+              <h3 class="title is-5">Model generation</h3>
+              <div id="generation-panel" class="generation-panel"></div>
+            </div>
+          </div>
+        </div>
         <div class="content is-size-5" style="margin-top:1.5rem;">
           <div class="method-step" style="margin-bottom:1.35rem;">
             <div class="badge">1</div>
@@ -449,39 +475,6 @@
 
         <div class="note-box" style="margin-top:1.25rem;">
           <strong>Design goals:</strong> generation-aware, omni-modal, span-level, and model-agnostic.
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="section">
-  <div class="container is-max-widescreen">
-    <h2 class="title is-3 has-text-centered">Interactive Demo of a visual-text sample</h2>
-
-    <div class="columns is-variable is-6">
-      <!-- LEFT: INPUT SOURCES -->
-      <div class="column is-7">
-        <div class="soft-box">
-          <h3 class="title is-5">Input sources</h3>
-
-          <div class="source-group">
-            <p class="source-label">Text</p>
-            <div id="input-text-panel" class="input-text-panel"></div>
-          </div>
-
-          <div class="source-group">
-            <p class="source-label">Images</p>
-            <div id="input-image-panel" class="input-image-panel"></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- RIGHT: GENERATION -->
-      <div class="column is-5">
-        <div class="soft-box">
-          <h3 class="title is-5">Model generation</h3>
-          <div id="generation-panel" class="generation-panel"></div>
         </div>
       </div>
     </div>
