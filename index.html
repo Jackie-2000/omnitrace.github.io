@@ -172,6 +172,117 @@
       white-space: pre-wrap;
       word-break: break-word;
     }
+
+    .input-text-panel {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      line-height: 1.9;
+    }
+
+    .input-text-chunk {
+      display: inline-block;
+      padding: 0.2rem 0.45rem;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      transition: all 0.18s ease;
+    }
+
+    .input-text-chunk.active {
+      background: #dcfce7;
+      border-color: #22c55e;
+      box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.12);
+    }
+
+    .input-text-chunk.dimmed {
+      opacity: 0.45;
+    }
+
+    .input-image-panel {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+      margin-top: 0.75rem;
+    }
+
+    .image-card {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid #dbe4f0;
+      background: #fff;
+      transition: all 0.18s ease;
+    }
+
+    .image-card img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .image-card.active {
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.18);
+      border-color: #6366f1;
+    }
+
+    .image-card.dimmed {
+      opacity: 0.4;
+    }
+
+    .image-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .image-highlight-box {
+      position: absolute;
+      border: 2px solid #f59e0b;
+      background: rgba(245, 158, 11, 0.18);
+      border-radius: 8px;
+      opacity: 0;
+      transition: opacity 0.18s ease;
+    }
+
+    .image-card.active .image-highlight-box.visible {
+      opacity: 1;
+    }
+
+    .generation-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .gen-chunk {
+      padding: 0.9rem 1rem;
+      border-radius: 14px;
+      border: 1px solid #dbe4f0;
+      background: #f8fafc;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .gen-chunk:hover,
+    .gen-chunk.active {
+      background: #eef2ff;
+      border-color: #6366f1;
+      box-shadow: 0 10px 22px rgba(99, 102, 241, 0.10);
+    }
+
+    .source-group + .source-group {
+      margin-top: 1.25rem;
+    }
+
+    .source-label {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #475569;
+      margin-bottom: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
   </style>
 </head>
 <body>
@@ -336,6 +447,39 @@
 
         <div class="note-box" style="margin-top:1.25rem;">
           <strong>Design goals:</strong> generation-aware, omni-modal, span-level, and model-agnostic.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container is-max-widescreen">
+    <h2 class="title is-3 has-text-centered">Interactive Attribution Example</h2>
+
+    <div class="columns is-variable is-6">
+      <!-- LEFT: INPUT SOURCES -->
+      <div class="column is-7">
+        <div class="soft-box">
+          <h3 class="title is-5">Input sources</h3>
+
+          <div class="source-group">
+            <p class="source-label">Text</p>
+            <div id="input-text-panel" class="input-text-panel"></div>
+          </div>
+
+          <div class="source-group">
+            <p class="source-label">Images</p>
+            <div id="input-image-panel" class="input-image-panel"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: GENERATION -->
+      <div class="column is-5">
+        <div class="soft-box">
+          <h3 class="title is-5">Model generation</h3>
+          <div id="generation-panel" class="generation-panel"></div>
         </div>
       </div>
     </div>
