@@ -3,17 +3,14 @@ document.addEventListener("DOMContentLoaded", function () {
   const demoData = {
     input_text_chunks: [
       { chunk_id: 0, text: "Summarize the conversation." },
-      { chunk_id: 1, text: "<TURN>" },
-      { chunk_id: 2, text: "I have most enjoyed painting poor, delicate children." },
-      { chunk_id: 3, text: "I didn't know whether that will interest anyone.\"" },
-      { chunk_id: 4, text: "- Helene Schjerfbeck (1862-1946)." },
-      { chunk_id: 5, text: "The Convalescent (1888) is her most famous example of this." },
-      { chunk_id: 6, text: "It shows the girl getting her energy back." },
-      { chunk_id: 7, text: "<TURN>" },
-      { chunk_id: 8, text: "Thank you for sharing this." },
-      { chunk_id: 9, text: "'The Wounded Angel' is my favourite painting in AteneumMuseum" },
-      { chunk_id: 10, text: "<TURN>" },
-      { chunk_id: 11, text: "That's a very nice indeed!" }
+      { chunk_id: 1, text: "<TURN> I have most enjoyed painting poor, delicate children." },
+      { chunk_id: 2, text: "I didn't know whether that will interest anyone.\"" },
+      { chunk_id: 3, text: "- Helene Schjerfbeck (1862-1946)." },
+      { chunk_id: 4, text: "The Convalescent (1888) is her most famous example of this." },
+      { chunk_id: 5, text: "It shows the girl getting her energy back." },
+      { chunk_id: 6, text: "<TURN> Thank you for sharing this." },
+      { chunk_id: 7, text: "'The Wounded Angel' is my favourite painting in AteneumMuseum" },
+      { chunk_id: 8, text: "<TURN> That's a very nice indeed!" },
     ],
 
     input_images: [
@@ -48,21 +45,21 @@ document.addEventListener("DOMContentLoaded", function () {
       ],
       per_chunk_attribution: [
         {
-          chunk_id: 0,
-          text_sources_curated: [0],
-          image_sources_curated: [1]
+        chunk_id: 0,
+        text_sources_curated: [0],
+        image_sources_curated: [1]
         },
         {
-          chunk_id: 1,
-          text_sources_curated: [4, 5],
-          image_sources_curated: [1]
+        chunk_id: 1,
+        text_sources_curated: [3, 4],
+        image_sources_curated: [1]
         },
         {
-          chunk_id: 2,
-          text_sources_curated: [9],
-          image_sources_curated: [2]
+        chunk_id: 2,
+        text_sources_curated: [7],
+        image_sources_curated: [2]
         }
-      ]
+    ]
     }
   };
 
