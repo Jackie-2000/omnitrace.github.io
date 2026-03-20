@@ -256,20 +256,22 @@
 </section>
 
 <section class="section">
-  <div class="column is-8-desktop">
-    <div class="columns is-centered">
-      <div class="column is-four-fifths has-text-centered">
-        <h2 class="title is-3 section-title">Overview</h2>
-        <div class="content has-text-justified is-size-5">
-          <p>
-            Modern multimodal large language models generate fluent responses from interleaved text, image, audio, and video inputs, but it remains difficult to determine <strong>which specific inputs support each generated statement</strong>. Existing attribution methods are largely built for classification settings, fixed prediction targets, or single-modality architectures, and do not naturally extend to <strong>autoregressive, decoder-only multimodal generation</strong>.
-          </p>
-          <p>
-            <strong>OmniTrace</strong> addresses this by formalizing attribution as a <strong>generation-time tracing problem</strong> over the causal decoding process. Instead of producing explanations only after the final response is complete, OmniTrace follows generation token by token, converts arbitrary token-level signals such as attention or gradients into source assignments, and aggregates them into <strong>stable, semantically coherent span-level explanations</strong>.
-          </p>
-          <p>
-            The framework is designed to be <strong>lightweight, plug-and-play, and model-agnostic</strong>. It does not require retraining or supervision, and it supports heterogeneous source units across modalities, including text spans, image regions, audio intervals, and video intervals.
-          </p>
+  <div class="columns is-centered">
+    <div class="column is-8-desktop">
+      <div class="columns is-centered">
+        <div class="column is-four-fifths has-text-centered">
+          <h2 class="title is-3 section-title">Overview</h2>
+          <div class="content has-text-justified is-size-5">
+            <p>
+              Modern multimodal large language models generate fluent responses from interleaved text, image, audio, and video inputs, but it remains difficult to determine <strong>which specific inputs support each generated statement</strong>. Existing attribution methods are largely built for classification settings, fixed prediction targets, or single-modality architectures, and do not naturally extend to <strong>autoregressive, decoder-only multimodal generation</strong>.
+            </p>
+            <p>
+              <strong>OmniTrace</strong> addresses this by formalizing attribution as a <strong>generation-time tracing problem</strong> over the causal decoding process. Instead of producing explanations only after the final response is complete, OmniTrace follows generation token by token, converts arbitrary token-level signals such as attention or gradients into source assignments, and aggregates them into <strong>stable, semantically coherent span-level explanations</strong>.
+            </p>
+            <p>
+              The framework is designed to be <strong>lightweight, plug-and-play, and model-agnostic</strong>. It does not require retraining or supervision, and it supports heterogeneous source units across modalities, including text spans, image regions, audio intervals, and video intervals.
+            </p>
+          </div>
         </div>
       </div>
     </div>
