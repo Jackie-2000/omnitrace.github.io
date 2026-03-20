@@ -256,7 +256,7 @@
 </section>
 
 <section class="section">
-  <div class="column is-12-desktop">
+  <div class="column is-8-desktop">
     <div class="columns is-centered">
       <div class="column is-four-fifths has-text-centered">
         <h2 class="title is-3 section-title">Overview</h2>
@@ -414,15 +414,19 @@
       </div>
     </div>
 
-    <div class="column is-8-desktop">
-      <div class="figure-box">
-        <img src="static/images/main.png" alt="Main results">
-      </div>
-    </div>
+    <div class="columns is-variable is-6 is-vcentered">
 
-    <div class="columns is-variable is-5">
-      <div class="column is-6">
-        <div class="soft-box">
+      <!-- LEFT: TABLE -->
+      <div class="column is-8-desktop">
+        <div class="figure-box">
+          <img src="static/images/main.png" alt="Main results" style="width:100%;">
+        </div>
+      </div>
+
+      <!-- RIGHT: TEXT BOXES -->
+      <div class="column is-4-desktop">
+
+        <div class="soft-box" style="margin-bottom:1rem;">
           <p class="mini-heading">Qwen2.5-Omni-7B</p>
           <div class="content">
             <ul>
@@ -433,8 +437,7 @@
             </ul>
           </div>
         </div>
-      </div>
-      <div class="column is-6">
+
         <div class="soft-box">
           <p class="mini-heading">MiniCPM-o-4.5-9B</p>
           <div class="content">
@@ -446,8 +449,8 @@
             </ul>
           </div>
         </div>
-      </div>
     </div>
+  </div>
 
     <div class="columns is-centered" style="margin-top:1.25rem;">
       <div class="column is-full">
