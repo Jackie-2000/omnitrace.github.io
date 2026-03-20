@@ -16,21 +16,21 @@ document.addEventListener("DOMContentLoaded", function () {
     input_images: [
       {
         chunk_id: 0,
-        src: "static/image/demo/-288980723939800020.jpg",
+        src: "static/images/demo/-288980723939800020.jpg",
         boxes: [
           { id: "painting", x: 58, y: 20, w: 28, h: 52 }
         ]
       },
       {
         chunk_id: 1,
-        src: "static/image/demo/8846049217870534914.jpg",
+        src: "static/images/demo/8846049217870534914.jpg",
         boxes: [
           { id: "convalescent", x: 36, y: 18, w: 24, h: 58 }
         ]
       },
       {
         chunk_id: 2,
-        src: "static/image/demo/-4402135406098345009.jpg",
+        src: "static/images/demo/-4402135406098345009.jpg",
         boxes: [
           { id: "wounded-angel", x: 28, y: 16, w: 42, h: 62 }
         ]
