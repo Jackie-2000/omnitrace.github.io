@@ -47,17 +47,17 @@ document.addEventListener("DOMContentLoaded", function () {
         {
         chunk_id: 0,
         text_sources_curated: [0],
-        image_sources_curated: [1]
+        image_sources_curated: []
         },
         {
         chunk_id: 1,
         text_sources_curated: [3, 4],
-        image_sources_curated: [1]
+        image_sources_curated: [0]
         },
         {
         chunk_id: 2,
         text_sources_curated: [7],
-        image_sources_curated: [2]
+        image_sources_curated: [1,2]
         }
     ]
     }
