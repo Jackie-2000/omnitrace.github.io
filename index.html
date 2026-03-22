@@ -180,13 +180,18 @@
       line-height: 1.9;
     }
 
+    .turn-text {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: flex-start;
+      line-height: 1.8;
+    }
+
     .input-text-chunk {
       display: inline-block;
-      padding: 0.2rem 0.45rem;
-      border-radius: 10px;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      transition: all 0.18s ease;
+      max-width: 100%;
+      white-space: normal;
     }
 
     .input-text-chunk.active {
@@ -217,7 +222,8 @@
 
     .image-card img {
       display: block;
-      width: 100%;
+      width: 120px;
+      max-width: 100%;
       height: auto;
     }
 
@@ -432,14 +438,14 @@
           </p>
 
           <div class="columns is-variable is-6">
-            <div class="column is-7">
+            <div class="column is-8">
               <div class="soft-box">
                 <h3 class="title is-5">Input sources</h3>
                 <div id="conversation-panel" class="conversation-panel"></div>
               </div>
             </div>
 
-            <div class="column is-5">
+            <div class="column is-4">
               <div class="soft-box">
                 <h3 class="title is-5">Model generation</h3>
                 <div id="generation-panel" class="generation-panel"></div>
