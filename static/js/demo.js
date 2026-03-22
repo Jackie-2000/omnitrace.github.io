@@ -163,16 +163,18 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   function renderGeneration() {
+    generationPanel.innerHTML = "";
+
     demoData.attribution.gen_chunks.forEach((text, idx) => {
-      const div = document.createElement("div");
-      div.className = "gen-chunk";
-      div.dataset.chunkId = idx;
-      div.textContent = text;
+        const div = document.createElement("div");
+        div.className = "gen-chunk";
+        div.dataset.chunkId = idx;
+        div.textContent = text;
 
-      div.addEventListener("mouseenter", () => activateAttribution(idx));
-      div.addEventListener("mouseleave", () => clearAttribution());
+        div.addEventListener("mouseenter", () => activateAttribution(idx));
+        div.addEventListener("mouseleave", () => clearAttribution());
 
-      generationPanel.appendChild(div);
+        generationPanel.appendChild(div);
     });
   }
 
