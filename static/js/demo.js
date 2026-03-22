@@ -63,47 +63,102 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   };
 
-  const textPanel = document.getElementById("input-text-panel");
-  const imagePanel = document.getElementById("input-image-panel");
+  const conversationTurns = [
+    {
+        turn_id: 0,
+        speaker: "Prompt",
+        text_chunk_ids: [0],
+        image_chunk_ids: []
+    },
+    {
+        turn_id: 1,
+        speaker: "Speaker 1",
+        text_chunk_ids: [1, 2, 3, 4, 5],
+        image_chunk_ids: [0]
+    },
+    {
+        turn_id: 2,
+        speaker: "Speaker 2",
+        text_chunk_ids: [6, 7],
+        image_chunk_ids: [1, 2]
+    },
+    {
+        turn_id: 3,
+        speaker: "Speaker 1",
+        text_chunk_ids: [8],
+        image_chunk_ids: []
+    }
+  ];
+
+  const conversationPanel = document.getElementById("conversation-panel");
   const generationPanel = document.getElementById("generation-panel");
 
-  function renderTextChunks() {
-    textPanel.innerHTML = "";
-    demoData.input_text_chunks.forEach(chunk => {
+  function renderConversation() {
+    conversationPanel.innerHTML = "";
+
+    conversationTurns.forEach(turn => {
+        const turnBlock = document.createElement("div");
+        turnBlock.className = "turn-block";
+
+        const label = document.createElement("div");
+        label.className = "turn-label";
+        label.textContent = turn.speaker;
+        turnBlock.appendChild(label);
+
+        const textWrap = document.createElement("div");
+        textWrap.className = "turn-text";
+
+        turn.text_chunk_ids.forEach(chunkId => {
+        const chunk = demoData.input_text_chunks.find(x => x.chunk_id === chunkId);
+        if (!chunk) return;
+
         const span = document.createElement("span");
         span.className = "input-text-chunk";
         span.dataset.chunkId = chunk.chunk_id;
         span.textContent = chunk.text;
-        textPanel.appendChild(span);
-    });
-    }
+        textWrap.appendChild(span);
+        });
 
-  function renderImages() {
-    demoData.input_images.forEach(image => {
-      const card = document.createElement("div");
-      card.className = "image-card";
-      card.dataset.chunkId = image.chunk_id;
+        turnBlock.appendChild(textWrap);
 
-      const img = document.createElement("img");
-      img.src = image.src;
-      img.alt = `input image ${image.chunk_id}`;
+        if (turn.image_chunk_ids.length > 0) {
+        const imageWrap = document.createElement("div");
+        imageWrap.className = "turn-images";
 
-      const overlay = document.createElement("div");
-      overlay.className = "image-overlay";
+        turn.image_chunk_ids.forEach(imageId => {
+            const image = demoData.input_images.find(x => x.chunk_id === imageId);
+            if (!image) return;
 
-      image.boxes.forEach(box => {
-        const boxEl = document.createElement("div");
-        boxEl.className = "image-highlight-box";
-        boxEl.style.left = `${box.x}%`;
-        boxEl.style.top = `${box.y}%`;
-        boxEl.style.width = `${box.w}%`;
-        boxEl.style.height = `${box.h}%`;
-        overlay.appendChild(boxEl);
-      });
+            const card = document.createElement("div");
+            card.className = "image-card";
+            card.dataset.chunkId = image.chunk_id;
 
-      card.appendChild(img);
-      card.appendChild(overlay);
-      imagePanel.appendChild(card);
+            const img = document.createElement("img");
+            img.src = image.src;
+            img.alt = `input image ${image.chunk_id}`;
+
+            const overlay = document.createElement("div");
+            overlay.className = "image-overlay";
+
+            image.boxes.forEach(box => {
+            const boxEl = document.createElement("div");
+            boxEl.className = "image-highlight-box";
+            boxEl.style.left = `${box.x}%`;
+            boxEl.style.top = `${box.y}%`;
+            boxEl.style.width = `${box.w}%`;
+            boxEl.style.height = `${box.h}%`;
+            overlay.appendChild(boxEl);
+            });
+
+            card.appendChild(img);
+            card.appendChild(overlay);
+            imageWrap.appendChild(card);
+        });
+
+        turnBlock.appendChild(imageWrap);
+        }
+
+        conversationPanel.appendChild(turnBlock);
     });
   }
 
@@ -169,8 +224,7 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   }
 
-  renderTextChunks();
-  renderImages();
+  renderConversation();
   renderGeneration();
 });
 
