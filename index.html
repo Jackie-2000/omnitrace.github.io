@@ -213,17 +213,20 @@
 
     .image-card {
       position: relative;
+      display: inline-block;   /* 🔥 THIS is the key fix */
+      width: auto;             /* shrink-wrap */
+      max-width: 180px;        /* control size */
       border-radius: 14px;
       overflow: hidden;
       border: 1px solid #dbe4f0;
       background: #fff;
       transition: all 0.18s ease;
+      flex: 0 0 auto;          /* 🔥 prevent flex stretching */
     }
 
     .image-card img {
-      display: inline-block;   /* 🔥 key fix */
-      width: auto;
-      max-width: 100%;
+      display: block;          /* cleaner than inline-block */
+      width: 100%;             /* fill the card */
       height: auto;
     }
 
@@ -433,7 +436,7 @@
     <div class="columns is-centered">
       <div class="column is-four-fifths">
         <h2 class="title is-3 has-text-centered section-title">How OmniTrace Works</h2>
-          <p class="has-text-centered" style="font-size: 3rem; color: #64748b; margin-top: 0.25rem;">
+          <p class="has-text-centered" style="font-size: 1.5rem; color: #64748b; margin-top: 0.25rem;">
             Hover over each generated sentence in the Demo
           </p>
 
