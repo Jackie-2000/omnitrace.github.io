@@ -1,776 +1,297 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="description" content="OmniTrace: A Unified Framework for Generation-Time Attribution in Omni-Modal LLMs.">
-  <meta name="keywords" content="OmniTrace, attribution, multimodal LLM, omni-modal LLM, generation-time tracing, interpretability">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>OmniTrace: A Unified Framework for Generation-Time Attribution in Omni-Modal LLMs</title>
-
-  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma-carousel@4.0.24/dist/css/bulma-carousel.min.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
-
-  <style>
-    :root {
-      --brand: #4f46e5;
-      --brand-dark: #3730a3;
-      --brand-soft: #eef2ff;
-      --ink: #1f2937;
-      --muted: #5b6475;
-      --line: #e8ebf4;
-      --soft-bg: #f8fafc;
-      --accent-bg: linear-gradient(135deg, #f8fafc 0%, #eef2ff 45%, #ecfeff 100%);
-    }
-    html { scroll-behavior: smooth; }
-    body {
-      font-family: 'Noto Sans', sans-serif;
-      color: var(--ink);
-      background: white;
-    }
-    .publication-title, .section-title, .hero-title {
-      font-family: 'Google Sans', sans-serif;
-    }
-    .hero.is-omnitrace {
-      background: var(--accent-bg);
-    }
-    .hero-card {
-      background: rgba(255,255,255,0.82);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(255,255,255,0.9);
-      border-radius: 24px;
-      padding: 2rem;
-      box-shadow: 0 16px 40px rgba(79,70,229,0.08);
-    }
-    .button.is-omnitrace {
-      background: var(--brand);
-      color: white;
-      border: none;
-    }
-    .button.is-omnitrace:hover {
-      background: var(--brand-dark);
-      color: white;
-    }
-    .button.is-soft {
-      background: white;
-      border: 1px solid #d9deea;
-      color: var(--ink);
-    }
-    .button.is-soft:hover {
-      border-color: var(--brand);
-      color: var(--brand-dark);
-    }
-    .pill {
-      display: inline-block;
-      padding: 0.38rem 0.85rem;
-      border-radius: 999px;
-      background: var(--brand-soft);
-      color: var(--brand-dark);
-      font-weight: 700;
-      font-size: 0.9rem;
-      margin: 0.2rem;
-    }
-    .mini-heading {
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--brand);
-      font-size: 0.82rem;
-      font-weight: 800;
-      margin-bottom: 0.75rem;
-    }
-    .soft-box {
-      padding: 1.25rem;
-      border-radius: 18px;
-      border: 1px solid var(--line);
-      background: #fbfcff;
-      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.04);
-    }
-    .stat-box {
-      height: 100%;
-      padding: 1.25rem;
-      border-radius: 18px;
-      border: 1px solid var(--line);
-      background: white;
-      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.04);
-      text-align: center;
-    }
-    .stat-box .value {
-      font-size: 2rem;
-      font-weight: 800;
-      color: var(--brand-dark);
-      line-height: 1.1;
-    }
-    .stat-box .label {
-      margin-top: 0.45rem;
-      color: var(--muted);
-      font-weight: 600;
-    }
-    .figure-box {
-      background: white;
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      padding: 1rem;
-      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.05);
-      height: 100%;
-    }
-    .figure-box img {
-      width: 100%;
-      border-radius: 12px;
-    }
-    .figure-caption {
-      color: var(--muted);
-      margin-top: 0.8rem;
-      font-size: 0.97rem;
-      line-height: 1.55;
-    }
-    .section-band {
-      background: var(--soft-bg);
-      border-top: 1px solid #eef2f7;
-      border-bottom: 1px solid #eef2f7;
-    }
-    .method-step {
-      position: relative;
-      padding-left: 3rem;
-    }
-    .method-step .badge {
-      position: absolute;
-      left: 0;
-      top: 0.1rem;
-      width: 2rem;
-      height: 2rem;
-      border-radius: 999px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: var(--brand);
-      color: white;
-      font-weight: 800;
-    }
-    .code-block {
-      background: #0f172a;
-      color: #e2e8f0;
-      padding: 1.2rem;
-      border-radius: 16px;
-      overflow-x: auto;
-      font-size: 0.95rem;
-    }
-    .note-box {
-      border-left: 4px solid var(--brand);
-      background: #f8faff;
-      border-radius: 10px;
-      padding: 1rem 1rem 1rem 1.1rem;
-      color: #334155;
-    }
-    .muted { color: var(--muted); }
-    .footer-note {
-      color: #6b7280;
-      font-size: 0.95rem;
-    }
-    pre code {
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-
-    .input-text-panel {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.45rem;
-      line-height: 1.9;
-    }
-
-    .turn-text {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.45rem;
-      align-items: flex-start;
-      line-height: 1.8;
-    }
-
-    .input-text-chunk {
-      display: inline-block;
-      max-width: 100%;
-      white-space: normal;
-    }
-
-    .input-text-chunk.active {
-      background: #dcfce7;
-      border-color: #22c55e;
-      box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.12);
-    }
-
-    .input-text-chunk.dimmed {
-      opacity: 0.45;
-    }
-
-    .input-image-panel {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 1rem;
-      margin-top: 0.75rem;
-    }
-
-    .image-card {
-      position: relative;
-      display: inline-block;   /* 🔥 THIS is the key fix */
-      width: auto;             /* shrink-wrap */
-      max-width: 180px;        /* control size */
-      border-radius: 14px;
-      overflow: hidden;
-      border: 1px solid #dbe4f0;
-      background: #fff;
-      transition: all 0.18s ease;
-      flex: 0 0 auto;          /* 🔥 prevent flex stretching */
-    }
-
-    .image-card img {
-      display: block;          /* cleaner than inline-block */
-      width: 100%;             /* fill the card */
-      height: auto;
-    }
-
-    .image-card.active {
-      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.18);
-      border-color: #6366f1;
-    }
-
-    .image-card.dimmed {
-      opacity: 0.4;
-    }
-
-    .image-overlay {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-    }
-
-    .image-highlight-box {
-      display: none;
-    }
-
-    .image-card.active .image-highlight-box.visible {
-      opacity: 1;
-    }
-
-    .generation-panel {
-      display: flex;
-      flex-direction: column;
-      gap: 0.9rem;
-    }
-
-    .gen-chunk {
-      padding: 0.9rem 1rem;
-      border-radius: 14px;
-      border: 1px solid #dbe4f0;
-      background: #f8fafc;
-      cursor: pointer;
-      transition: all 0.18s ease;
-    }
-
-    .gen-chunk:hover,
-    .gen-chunk.active {
-      background: #eef2ff;
-      border-color: #6366f1;
-      box-shadow: 0 10px 22px rgba(99, 102, 241, 0.10);
-    }
-
-    .source-group + .source-group {
-      margin-top: 1.25rem;
-    }
-
-    .source-label {
-      font-weight: 700;
-      font-size: 0.95rem;
-      color: #475569;
-      margin-bottom: 0.65rem;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-  </style>
-
-  <script src="static/js/demo.js" defer></script>
+  <title>OmniTrace</title>
+  <meta name="description" content="OmniTrace: A Unified Framework for Generation-Time Source Attribution in Omni-Modal LLMs. Attribute every generated sentence to seconds of video and audio, passages and images, from the generation pass itself.">
+  <meta name="keywords" content="OmniTrace, source attribution, omni-modal LLM, multimodal LLM, video, audio, interpretability, faithfulness">
+  <meta property="og:title" content="OmniTrace: Generation-Time Source Attribution in Omni-Modal LLMs">
+  <meta property="og:description" content="Which seconds of the video, which part of the audio, which quote did the model use? Read it from the generation pass: no extra forward pass, tested causally on three models.">
+  <meta property="og:image" content="static/images/teaser.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="static/css/site.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='2' y='14' width='5' height='16' rx='1.5' fill='%23BFDFD2'/><rect x='9' y='8' width='5' height='22' rx='1.5' fill='%237BC0CD'/><rect x='16' y='2' width='5' height='28' rx='1.5' fill='%23ED8D5A'/><rect x='23' y='11' width='5' height='19' rx='1.5' fill='%234198AC'/></svg>">
 </head>
 <body>
 
-<section class="hero is-omnitrace">
-  <div class="hero-body">
-    <div class="container" style="max-width: 1400px;">
-      <div class="hero-card">
-        <div class="columns is-vcentered is-variable is-6">
-          <div class="column is-5-desktop">
-            <p class="mini-heading"></p>
-            <h1 class="title is-1 publication-title">OmniTrace</h1>
-            <h2 class="subtitle is-4" style="line-height:1.45; color:#334155; margin-top:0.75rem;">
-              A Unified Framework for Generation-Time Attribution in Omni-Modal LLMs
-            </h2>
+<nav class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top">Omni<span>Trace</span></a>
+    <div class="links">
+      <a href="#idea">Idea</a>
+      <a href="#method">Method</a>
+      <a href="#examples">Examples</a>
+      <a href="#results">Results</a>
+      <a href="#code">Code</a>
+      <a href="#bibtex">BibTeX</a>
+    </div>
+    <button class="theme-btn" id="theme" title="Toggle dark mode" aria-label="Toggle dark mode">◐</button>
+  </div>
+</nav>
 
-            <div class="is-size-5 publication-authors" style="margin-top:1.1rem; line-height:1.9;">
-              <span class="author-block">
-                <a href="https://jackie-2000.github.io/" target="_blank">
-                  <strong>Qianqi Yan</strong>
-                </a><sup>1</sup>,
-              </span>
-              <span class="author-block"><strong>Yichen Guo</strong><sup>1</sup>,</span>
-              <span class="author-block"><strong>Ching-Chen Kuo</strong><sup>2</sup>,</span>
-              <span class="author-block"><strong>Shan Jiang</strong><sup>2</sup>,</span>
-              <span class="author-block"><strong>Hang Yin</strong><sup>2</sup>,</span>
-              <span class="author-block"><strong>Yang Zhao</strong><sup>2</sup>,</span>
-              <span class="author-block">
-                <a href="https://eric-xw.github.io/" target="_blank">
-                  <strong>Xin Eric Wang</strong>
-                </a><sup>1</sup>,
-              </span>
-            </div>
-            <div class="is-size-6" style="margin-top:0.35rem; color:#64748b; line-height:1.7;">
-              <span><sup>1</sup>University of California, Santa Barbara</span><br>
-              <span><sup>2</sup>eBay</span>
-            </div>
+<header class="hero" id="top">
+  <div class="wrap">
+    <h1>Omni<span class="accent">Trace</span></h1>
+    <p class="subtitle">A Unified Framework for Generation-Time Source Attribution in Omni-Modal LLMs</p>
+    <div class="authors">
+      <span><a href="https://jackie-2000.github.io/" target="_blank">Qianqi Yan</a><sup>1</sup></span>
+      <span>Yichen Guo<sup>1</sup></span>
+      <span>Ching-Chen Kuo<sup>2</sup></span>
+      <span>Shan Jiang<sup>2</sup></span>
+      <span>Hang Yin<sup>2</sup></span>
+      <span>Yang Zhao<sup>2</sup></span>
+      <span><a href="https://eric-xw.github.io/" target="_blank">Xin Eric Wang</a><sup>1</sup></span>
+    </div>
+    <div class="affil"><sup>1</sup>University of California, Santa Barbara &nbsp;·&nbsp; <sup>2</sup>eBay</div>
+    <div class="btns">
+      <a class="btn primary" href="https://github.com/UCSB-AI/OmniTrace/blob/main/OmniTrace.pdf" target="_blank">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>Paper</a>
+      <a class="btn" href="https://arxiv.org/abs/2604.13073" target="_blank">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4l16 16M20 4L4 20"/></svg>arXiv</a>
+      <a class="btn" href="https://github.com/UCSB-AI/OmniTrace" target="_blank">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.9 1.3 1.9 1.3 1.1 1.9 2.9 1.3 3.6 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.7 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5z"/></svg>Code</a>
+      <a class="btn" href="#examples">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="6 4 20 12 6 20 6 4"/></svg>Interactive examples</a>
+    </div>
+    <div class="news"><b>Oct 2026 · v2.</b> New method (attention mass over source units), a causal test for audio and video, and three models. The code and the paper are updated.</div>
 
-            <div style="margin-top:1.2rem;">
-              <span class="pill">Generation-time tracing</span>
-              <span class="pill">Omni-modal</span>
-              <span class="pill">Model-agnostic</span>
-            </div>
+    <figure class="teaser">
+      <img src="static/images/teaser.jpg" alt="OmniTrace overview: video, audio and document inputs are cut into source units; while the decoder writes a sentence, OmniTrace sums attention mass on each unit and labels the units that stand out; right: sentences with their sources, and faithfulness against extra forward passes.">
+      <figcaption class="caption">
+        <b>Left:</b> video, audio, and documents enter one input sequence as source units: seconds, passages, and images. While the decoder writes a sentence, OmniTrace sums the attention mass on each unit (bars) and labels the units that stand out within their modality (orange).
+        <b>Top right:</b> every sentence comes with its sources. Here most labelled seconds fall inside the span that annotators marked, although no annotation was used.
+        <b>Bottom right:</b> under a causal test, OmniTrace reaches 77–96% of the effect of leave-one-out with no extra forward pass. Perturbation needs 16 to 41 passes per question.
+      </figcaption>
+    </figure>
 
-            <div class="publication-links" style="margin-top:1.5rem; display:flex; flex-wrap:wrap; gap:0.75rem;">
-              <a href="https://github.com/eric-ai-lab/OmniTrace/blob/main/OmniTrace.pdf" class="button is-omnitrace is-rounded is-medium">
-                <span class="icon"><i class="fas fa-file-pdf"></i></span>
-                <span>Paper</span>
-              </a>
-              <a href="https://arxiv.org/abs/2604.13073v1" class="button is-soft is-rounded is-medium">
-                <span class="icon"><i class="ai ai-arxiv"></i></span>
-                <span>arXiv</span>
-              </a>
-              <a href="https://github.com/eric-ai-lab/OmniTrace" class="button is-soft is-rounded is-medium">
-                <span class="icon"><i class="fab fa-github"></i></span>
-                <span>Code</span>
-              </a>
-              <a href="https://pypi.org/project/omnitrace/" class="button is-soft is-rounded is-medium">
-                <span class="icon"><span style="font-size:18px">📦</span></span>
-                <span>PyPI</span>
-              </a>
-              <!-- <a href="#" class="button is-soft is-rounded is-medium">
-                <span class="icon"><span style="font-size:18px">🤗</span></span>
-                <span>Demo (Coming soon)</span>
-              </a> -->
-            </div>
-          </div>
+    <div class="tiles">
+      <div class="tile"><div class="v">0</div><div class="l">extra forward passes. Perturbation methods need 16–41 per question.</div></div>
+      <div class="tile"><div class="v">77–96<small>%</small></div><div class="l">of leave-one-out's causal effect, from the generation pass alone.</div></div>
+      <div class="tile"><div class="v">9<small> / 9</small></div><div class="l">model × modality settings where the selected units beat random units at every budget.</div></div>
+      <div class="tile"><div class="v">0.83</div><div class="l">AUROC against human-marked document evidence. The best baseline reaches 0.76.</div></div>
+    </div>
+  </div>
+</header>
 
-          <div class="column is-7-desktop">
-            <div class="figure-box">
-              <img src="static/images/overview.png" alt="OmniTrace teaser figure", style="width:100%; height:auto; display:block;">
-              <p class="figure-caption">
-                OmniTrace traces each generated token to candidate source tokens across text, image, audio, and video, then aggregates them into span-level source explanations.
-              </p>
-            </div>
-          </div>
-        </div>
+<section class="band" id="idea">
+  <div class="wrap">
+    <div class="kicker">The problem</div>
+    <h2>What did the model actually use?</h2>
+    <p class="lead">Omni-modal models answer questions about long videos, recordings, and documents, but they do not show where an answer came from. Two ways to find out exist today, and they answer different questions.</p>
+    <div class="three">
+      <div class="card">
+        <div class="tag">Ask</div>
+        <h3>Prompt the model to cite</h3>
+        <ul>
+          <li><span class="yes">Cheap:</span> one more generation.</li>
+          <li><span class="no">What it <i>says</i> it used.</span> Qwen2.5-Omni cites a valid span in only 31% of video and 38% of audio answers.</li>
+          <li>Hiding OmniTrace's audio seconds costs 3.1× more than hiding the same number of cited ones. Asking for citations also drops video accuracy from 72% to 55%.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="tag">Measure</div>
+        <h3>Remove parts, rerun</h3>
+        <ul>
+          <li><span class="yes">What it <i>used</i>.</span> Leave-one-out and ContextCite.</li>
+          <li><span class="no">Costly:</span> 16–41 extra forward passes per question, each over the full clip.</li>
+          <li>Defined for text. On audio and video they need a way to hide a second without shifting the rest.</li>
+        </ul>
+      </div>
+      <div class="card ours">
+        <div class="tag">Read (OmniTrace)</div>
+        <h3>Read it from the generation pass</h3>
+        <ul>
+          <li><span class="yes">Free:</span> no extra pass, no training. Every sentence is attributed while it is written.</li>
+          <li><span class="yes">Faithful:</span> 77–96% of leave-one-out's effect under the same causal test.</li>
+          <li><span class="yes">Any modality:</span> seconds of video and audio, passages, images. One setting for three models.</li>
+        </ul>
       </div>
     </div>
   </div>
 </section>
 
-<section class="section">
-  <div class="columns is-centered">
-    <div class="column is-8-desktop">
-      <div class="columns is-centered">
-        <div class="column is-four-fifths has-text-centered">
-          <h2 class="title is-3 section-title">Overview</h2>
-          <div class="content has-text-justified is-size-5">
-            <p>
-              Modern multimodal large language models generate fluent responses from interleaved text, image, audio, and video inputs, but it remains difficult to determine <strong>which specific inputs support each generated statement</strong>. Existing attribution methods are largely built for classification settings, fixed prediction targets, or single-modality architectures, and do not naturally extend to <strong>autoregressive, decoder-only multimodal generation</strong>.
-            </p>
-            <p>
-              <strong>OmniTrace</strong> addresses this by formalizing attribution as a <strong>generation-time tracing problem</strong> over the causal decoding process. Instead of producing explanations only after the final response is complete, OmniTrace follows generation token by token, converts arbitrary token-level signals such as attention or gradients into source assignments, and aggregates them into <strong>stable, semantically coherent span-level explanations</strong>.
-            </p>
-            <p>
-              The framework is designed to be <strong>lightweight, plug-and-play, and model-agnostic</strong>. It does not require retraining or supervision, and it supports heterogeneous source units across modalities, including text spans, image regions, audio intervals, and video intervals.
-            </p>
-          </div>
+<section id="method">
+  <div class="wrap">
+    <div class="kicker">Method</div>
+    <h2>Evidence in continuous inputs is diffuse. Read it as mass, not peaks.</h2>
+    <p class="lead">Every generated token attends over the whole input, so the generation pass already holds a distribution over the sources for every token. The question is how to read it once the sources are seconds of sound and video rather than sentences.</p>
+    <div class="method">
+      <div class="steps">
+        <div class="step"><h3>Cut the input into source units</h3>
+          <p>Use the structure the input already has: about one second per unit for video and audio, following the encoder's own time grid, and one unit per text passage or image. The question, the options, and the template are never candidates.</p></div>
+        <div class="step"><h3>Sum late-layer attention mass per unit</h3>
+          <p>Average attention over all heads of the last third of the decoder layers. A unit's score for a sentence is the attention mass the sentence's tokens put on it. Scores add up, so one pass gives sentence- and response-level attributions.</p>
+          <span class="formula">s<sub>k</sub>(S<sub>j</sub>) = Σ<sub>t∈C<sub>k</sub></sub> Σ<sub>i∈S<sub>j</sub></sub> a<sub>t</sub>(i)</span></div>
+        <div class="step"><h3>Label the units that stand out</h3>
+          <p>A unit is labelled when its score is ≥ 1.5× the mean of the other units of <i>its own modality</i>, so text cannot crowd out images. Flat scores give no label, and the sentence abstains. Time units merge into intervals.</p></div>
+        <div class="step"><h3>Optional: OmniTrace-trained</h3>
+          <p>Where ablation data are available, learn one weight per attention head. It is still a single pass at test time.</p></div>
+      </div>
+      <div class="peaks">
+        <div class="seg" id="peak-toggle">
+          <button data-mode="peak">Follow the peak (argmax)</button>
+          <button data-mode="mass" class="on">Sum the mass (OmniTrace)</button>
         </div>
+        <svg id="peak-svg" viewBox="0 0 520 250" role="img" aria-label="Illustration: attention of one generated token over question tokens and four one-second video units"></svg>
+        <div class="note" id="peak-note"></div>
+        <div class="small muted">Illustration with synthetic numbers. On 1,000 NExT-GQA dev questions, ranking seconds by argmax votes agrees with human evidence at chance (AUROC 0.50–0.52); mass reaches 0.60.</div>
       </div>
     </div>
   </div>
 </section>
 
-<section class="section section-band">
-  <div class="container is-max-desktop">
-    <div class="has-text-centered" style="margin-bottom:2rem;">
-      <h2 class="title is-3 section-title">Key Contributions</h2>
+<section class="band" id="examples">
+  <div class="wrap">
+    <div class="kicker">Interactive examples</div>
+    <h2>See what each sentence relied on</h2>
+    <p class="lead">Pick a modality and a model, then click a sentence. Cells are source units, and darker cells hold more attention mass. <b style="color:var(--ours-ink)">Orange outlines</b> are the units OmniTrace labels. Click a cell to play the clip from there.</p>
+    <div class="explorer" id="explorer">
+      <div class="ex-head">
+        <div class="group"><span class="lbl">Input</span><div class="seg" id="ex-tabs"></div></div>
+        <div class="group"><span class="lbl">Model</span><div class="seg" id="ex-models"></div></div>
+      </div>
+      <div class="ex-body">
+        <div class="ex-media" id="ex-media"></div>
+        <div class="ex-text" id="ex-text"></div>
+      </div>
     </div>
-    <div class="columns is-multiline is-variable is-5">
-      <div class="column is-4">
-        <div class="soft-box">
-          <p class="mini-heading">Formulation</p>
-          <h3 class="title is-5">Attribution as generation-time tracing</h3>
-          <p>
-            OmniTrace reframes attribution for open-ended multimodal generation as an online tracing problem over decoder-only architectures, rather than a fixed-target explanation problem.
-          </p>
-        </div>
-      </div>
-      <div class="column is-4">
-        <div class="soft-box">
-          <p class="mini-heading">Framework</p>
-          <h3 class="title is-5">Signal-agnostic and span-level</h3>
-          <p>
-            The method accepts arbitrary token-level attribution scores, including attention-based and gradient-based signals, and converts them into concise span-level source explanations.
-          </p>
-        </div>
-      </div>
-      <div class="column is-4">
-        <div class="soft-box">
-          <p class="mini-heading">Evaluation</p>
-          <h3 class="title is-5">Works across text, image, audio, and video</h3>
-          <p>
-            OmniTrace is evaluated on visual, audio, and video tasks across reasoning and summarization, showing more stable and interpretable grounding than post-hoc baselines.
-          </p>
-        </div>
-      </div>
+    <p class="small muted" style="margin-top:12px">These examples were selected (all three models answer correctly). The scores, labels, and causal numbers are the unedited outputs of the runs in the paper. Video: NExT-GQA, frames only. Audio: MMAU. Documents: MMDocRAG, 15 quotes.</p>
+  </div>
+</section>
+
+<section id="results">
+  <div class="wrap">
+    <div class="kicker">Results</div>
+    <h2>Tested, not assumed</h2>
+    <p class="lead">We hide units <i>at the encoder input</i> behind content-free placeholders of the same length (black frames, silence, a black image, blank tokens), replay the model's own response, and measure how much its log-probability drops. Each method is compared with hiding the same number of random units. The same operation lets leave-one-out and ContextCite run on audio and video, so this is a direct comparison of single-pass and perturbation attribution on continuous inputs.</p>
+
+    <div class="findings">
+      <div class="finding"><h3>The selected units matter, everywhere</h3><p>On all three models and all three modalities, hiding OmniTrace's units hurts more than hiding random units at every budget. This also holds for single sentences: a sentence's units matter for <i>that</i> sentence more than for the others.</p></div>
+      <div class="finding"><h3>Most of the faithfulness, none of the cost</h3><p>From one pass, OmniTrace reaches 96% of leave-one-out's lift on video, 77% on audio, and 95% on documents, and it has about twice the lift of embedding similarity.</p></div>
+      <div class="finding"><h3>Stated evidence is not used evidence</h3><p>On all three models, the audio seconds a model cites itself matter less than the ones OmniTrace finds. On Qwen2.5-Omni, citations are often missing, sometimes copy the prompt's example span, and asking for them changes the answer.</p></div>
+      <div class="finding"><h3>One setting, three models</h3><p>The setting was fixed on Qwen2.5-Omni video and carried unchanged to MiniCPM-o 4.5 and Qwen3-Omni-30B. Where the default falls short (MiniCPM-o documents), trained head weights recover 96% of leave-one-out's lift, still in one pass.</p></div>
+    </div>
+
+    <figure class="fig">
+      <img src="static/images/fig_curves.png" alt="Drop in log-probability when OmniTrace's units vs random units are hidden, per modality and model">
+      <figcaption class="caption">Hiding what OmniTrace selects (orange) hurts the response more than hiding random units of the same count (blue), in every modality, at every budget, and on every model. Solid: Qwen2.5-Omni-7B. Dashed: MiniCPM-o 4.5. Dotted: Qwen3-Omni-30B. Bands are 95% bootstrap intervals.</figcaption>
+    </figure>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th></th><th colspan="3" style="text-align:center">Video</th><th colspan="3" style="text-align:center">Audio</th><th colspan="3" style="text-align:center">Image–text</th></tr>
+          <tr><th>Method</th><th>Fwd</th><th>Lift</th><th>S-lift</th><th>Fwd</th><th>Lift</th><th>S-lift</th><th>Fwd</th><th>Lift</th><th>S-lift</th></tr>
+        </thead>
+        <tbody>
+          <tr class="grp"><td colspan="10">Baselines on Qwen2.5-Omni-7B</td></tr>
+          <tr><td>Embedding similarity</td><td class="fwd">0</td><td>0.008</td><td>0.009</td><td class="fwd">0</td><td>0.034</td><td>0.031</td><td class="fwd">0</td><td>0.216</td><td>0.216</td></tr>
+          <tr><td>Self-citation</td><td class="fwd">1</td><td>0.013</td><td>0.012</td><td class="fwd">1</td><td>0.040</td><td>0.036</td><td class="fwd">1</td><td>0.184</td><td>0.349</td></tr>
+          <tr><td>Leave-one-out*</td><td class="fwd">41</td><td>0.016</td><td>0.024</td><td class="fwd">17</td><td>0.100</td><td>0.133</td><td class="fwd">16</td><td>0.368</td><td>0.404</td></tr>
+          <tr><td>ContextCite*</td><td class="fwd">33</td><td>0.016</td><td>0.027</td><td class="fwd">28</td><td>0.099</td><td class="best">0.139</td><td class="fwd">33</td><td>0.389</td><td>0.397</td></tr>
+          <tr class="grp"><td colspan="10">OmniTrace on Qwen2.5-Omni-7B</td></tr>
+          <tr class="ot"><td>OmniTrace</td><td class="zero">0</td><td>0.016</td><td>0.015</td><td class="zero">0</td><td>0.077</td><td>0.110</td><td class="zero">0</td><td>0.351</td><td>0.376</td></tr>
+          <tr class="ot"><td>OmniTrace-trained</td><td class="zero">0</td><td>0.014</td><td>0.016</td><td class="zero">0</td><td>0.081</td><td>0.116</td><td class="zero">0</td><td>0.374</td><td>0.385</td></tr>
+          <tr class="grp"><td colspan="10">OmniTrace on MiniCPM-o 4.5</td></tr>
+          <tr class="ot"><td>OmniTrace</td><td class="zero">0</td><td>0.024</td><td>0.027</td><td class="zero">0</td><td>0.136</td><td>0.102</td><td class="zero">0</td><td>0.105</td><td>0.159</td></tr>
+          <tr class="ot"><td>OmniTrace-trained</td><td class="zero">0</td><td class="best">0.067</td><td class="best">0.065</td><td class="zero">0</td><td class="best">0.169</td><td>0.120</td><td class="zero">0</td><td class="best">0.432</td><td class="best">0.706</td></tr>
+          <tr class="grp"><td colspan="10">OmniTrace on Qwen3-Omni-30B-A3B</td></tr>
+          <tr class="ot"><td>OmniTrace</td><td class="zero">0</td><td>0.033</td><td>0.032</td><td class="zero">0</td><td>0.112</td><td>0.095</td><td class="zero">0</td><td>0.316</td><td>0.448</td></tr>
+        </tbody>
+      </table>
+      <div class="tbl-note">Fwd: extra forward passes per question. Lift: extra drop in the response's log-probability (nats/token) when a method's top units are hidden, compared with the same number of random units (20% of the duration for video and audio, 2 of 15 quotes for documents). S-lift: the same for single sentences. Bold: largest per column. *Defined for text in the original work. Here they run on audio, video, and images with OmniTrace's units and placeholders.</div>
+    </div>
+
+    <div class="two">
+      <figure class="fig">
+        <img src="static/images/fig_cost.png" alt="Lift as a share of leave-one-out against extra forward passes">
+        <figcaption class="caption">Faithfulness against cost: each method's lift as a share of leave-one-out's, against the extra forward passes it needs. Both OmniTrace variants sit at zero.</figcaption>
+      </figure>
+      <figure class="fig">
+        <img src="static/images/fig_stated.png" alt="Share of responses that cite a source, and lift of cited units vs OmniTrace's units">
+        <figcaption class="caption">The model's own citations. Left: share of responses that cite at least one valid source when asked to (OmniTrace attributes every response). Right: lift of the cited units and of OmniTrace's units of the same count.</figcaption>
+      </figure>
+    </div>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>Agreement with human evidence (Qwen2.5-Omni-7B)</th><th>Video AUROC</th><th>Video Hit@1</th><th>Docs AUROC</th><th>Docs Hit@1</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Random</td><td>0.500</td><td>0.215</td><td>0.500</td><td>0.194</td></tr>
+          <tr><td>Embedding similarity</td><td>0.604</td><td>0.288</td><td>0.763</td><td>0.527</td></tr>
+          <tr><td>Leave-one-out</td><td>0.549</td><td>0.309</td><td>0.721</td><td>0.657</td></tr>
+          <tr><td>ContextCite</td><td>0.566</td><td class="best">0.342</td><td>0.743</td><td>0.642</td></tr>
+          <tr class="ot"><td>OmniTrace</td><td class="best">0.637</td><td>0.230</td><td class="best">0.829</td><td class="best">0.698</td></tr>
+          <tr class="ot"><td>OmniTrace-trained</td><td>0.626</td><td>0.321</td><td>0.815</td><td>0.695</td></tr>
+        </tbody>
+      </table>
+      <div class="tbl-note">AUROC: probability that an evidence unit is ranked above a non-evidence unit. Hit@1: the top unit is evidence. On Qwen3-Omni-30B, for correctly answered document questions, OmniTrace's AUROC is 0.91 and its labels match the gold quotes with an F1 of 0.61, against 0.39 for the model's own citations.</div>
     </div>
   </div>
 </section>
 
-<section class="section">
-  <div class="container is-max-desktop">
-    <div class="columns is-centered">
-      <div class="column is-four-fifths">
-        <h2 class="title is-3 has-text-centered section-title">How OmniTrace Works</h2>
-          <p class="has-text-centered" style="font-size: 1.5rem; color: #64748b; margin-top: 0.25rem;">
-            Hover over each generated sentence in the Demo
-          </p>
-
-          <div class="columns is-variable is-6">
-            <div class="column is-8">
-              <div class="soft-box">
-                <h3 class="title is-5">Input sources</h3>
-                <div id="conversation-panel" class="conversation-panel"></div>
-              </div>
-            </div>
-
-            <div class="column is-4">
-              <div class="soft-box">
-                <h3 class="title is-5">Model generation</h3>
-                <div id="generation-panel" class="generation-panel"></div>
-              </div>
-            </div>
-          </div>
-
-        <div class="content is-size-5" style="margin-top:1.5rem;">
-          <div class="method-step" style="margin-bottom:1.35rem;">
-            <div class="badge">1</div>
-            <p><strong>Generation-time source tracing.</strong> During decoding, OmniTrace obtains a token-level attribution signal for each generated token and projects that signal onto candidate source units across modalities.</p>
-          </div>
-          <div class="method-step" style="margin-bottom:1.35rem;">
-            <div class="badge">2</div>
-            <p><strong>Span-level aggregation.</strong> Generated tokens are grouped into semantically coherent chunks such as phrases or sentences, reducing noisy token-level fluctuations and improving interpretability.</p>
-          </div>
-          <div class="method-step">
-            <div class="badge">3</div>
-            <p><strong>Confidence-aware source curation.</strong> OmniTrace uses POS-aware weighting, confidence shaping, run-level coherence, and minimum-mass filtering to select concise supporting sources for each generated span.</p>
-          </div>
-        </div>
-
-        <div class="note-box" style="margin-top:1.25rem;">
-          <strong>Design goals:</strong> generation-aware, omni-modal, span-level, and model-agnostic.
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="section section-band">
-  <div class="container is-max-desktop">
-    <div class="has-text-centered" style="margin-bottom:2rem;">
-      <h2 class="title is-3 section-title">Evaluation Setup</h2>
-    </div>
-
-    <div class="columns is-multiline is-variable is-4">
-      <div class="column is-3">
-        <div class="stat-box">
-          <div class="value">759</div>
-          <div class="label">total examples</div>
-        </div>
-      </div>
-      <div class="column is-3">
-        <div class="stat-box">
-          <div class="value">6</div>
-          <div class="label">datasets</div>
-        </div>
-      </div>
-      <div class="column is-3">
-        <div class="stat-box">
-          <div class="value">4</div>
-          <div class="label">modalities</div>
-        </div>
-      </div>
-      <div class="column is-3">
-        <div class="stat-box">
-          <div class="value">2</div>
-          <div class="label">omni-modal base models</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="columns is-variable is-5" style="margin-top:1.5rem;">
-      <div class="column is-6">
-        <div class="soft-box">
-          <h3 class="title is-5">Tasks and datasets</h3>
-          <div class="content">
-            <ul>
-              <li><strong>Visual QA:</strong> Mantis-eval</li>
-              <li><strong>Visual summarization:</strong> MMDialog, CliConSummation</li>
-              <li><strong>Audio QA:</strong> MMAU</li>
-              <li><strong>Audio summarization:</strong> MISP</li>
-              <li><strong>Video QA:</strong> Video-MME</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-      <div class="column is-6">
-        <div class="soft-box">
-          <h3 class="title is-5">Models and metrics</h3>
-          <div class="content">
-            <ul>
-              <li><strong>Base models:</strong> Qwen2.5-Omni-7B and MiniCPM-o-4.5-9B</li>
-              <li><strong>Visual-text tasks:</strong> span-level F1</li>
-              <li><strong>Audio/video tasks:</strong> Time-F1 over 1-second bins</li>
-              <li><strong>Human validation:</strong> 26.6% manually annotated; 88.17% agreement with automatic labels</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="section">
-  <div class="container is-max-desktop">
-    <div class="columns is-centered">
-      <div class="column is-four-fifths has-text-centered">
-        <h2 class="title is-3 section-title">Main Results</h2>
-      </div>
-    </div>
-
-    <div class="columns is-variable is-16 is-vcentered">
-
-      <!-- LEFT: TABLE -->
-      <div class="column is-8-desktop">
-        <div class="figure-box">
-          <img src="static/images/main.png" alt="Main results" style="width:100%;">
-        </div>
-      </div>
-
-      <!-- RIGHT: TEXT BOXES -->
-      <div class="column is-6-desktop">
-
-        <div class="soft-box" style="margin-bottom:1rem;">
-          <p class="mini-heading">Qwen2.5-Omni-7B</p>
-          <div class="content">
-            <ul>
-              <li><strong>OT<sub>AttMean</sub></strong> reaches <strong>75.66</strong> text F1 and <strong>76.59</strong> image F1 on visual summarization.</li>
-              <li>On audio tasks, OT<sub>AttMean</sub> reaches <strong>83.12</strong> Time-F1 for summarization and <strong>49.90</strong> for audio QA.</li>
-              <li>On video QA, OT<sub>AttMean</sub> reaches <strong>40.16</strong> Time-F1.</li>
-              <li>Across tasks, OmniTrace variants substantially outperform self-attribution and embedding-based baselines.</li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="soft-box">
-          <p class="mini-heading">MiniCPM-o-4.5-9B</p>
-          <div class="content">
-            <ul>
-              <li><strong>OT<sub>RawAtt</sub></strong> gives the strongest visual and audio results for MiniCPM in the paper.</li>
-              <li>It reaches <strong>37.32</strong> text F1 and <strong>76.46</strong> image F1 on visual summarization.</li>
-              <li>It reaches <strong>49.21</strong> Time-F1 on audio summarization and <strong>41.06</strong> on audio QA.</li>
-              <li>These gains show that the core benefit comes from generation-aware tracing and span-level aggregation, not from one specific scoring function.</li>
-            </ul>
-          </div>
-        </div>
-    </div>
-  </div>
-
-    <div class="columns is-centered" style="margin-top:1.25rem;">
-      <div class="column is-full">
-        <div class="note-box">
-          <strong>Takeaway.</strong> Across both models, generation-time span-level attribution consistently produces more stable and semantically coherent explanations than naive self-attribution and embedding-based heuristics.
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="section">
-  <div class="container is-max-desktop">
-    <div class="columns is-variable is-5">
-      <div class="column is-7">
-        <div class="figure-box">
-          <img src="static/images/ablation_asr_modality.png" alt="ASR and modality ablations">
-          <p class="figure-caption">
-            Attribution quality depends heavily on meaningful segmentation and multimodal context. High-quality ASR segmentation dramatically improves audio attribution, and combining visual and audio signals yields the best video attribution.
-          </p>
-        </div>
-      </div>
-      <div class="column is-7">
-        <div class="figure-box">
-          <img src="static/images/bias.png" alt="positional and modality attribution bias">
-          <p class="figure-caption">
-            OmniTrace reveals interpretable attribution behavior: an early-position grounding bias and regime-dependent calibration effects in cross-modal attribution mass.
-          </p>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="section section-band">
-  <div class="container is-max-desktop">
-    <div class="columns is-centered">
-      <div class="column is-four-fifths has-text-centered">
-        <h2 class="title is-3 section-title">Ablations and Analysis</h2>
-      </div>
-    </div>
-
-    <div class="columns is-variable is-5">
-      <div class="column is-6">
-        <div class="soft-box">
-          <h3 class="title is-5">Source curation matters</h3>
-          <div class="content">
-            <ul>
-              <li>Removing any filtering component degrades performance.</li>
-              <li>Image attribution is especially sensitive: without the curation pipeline, image F1 drops from <strong>76.59</strong> to around <strong>20</strong>.</li>
-              <li>POS-aware weighting, confidence shaping, run-level coherence, and minimum-mass filtering are all important for stable cross-modal grounding.</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-      <div class="column is-6">
-        <div class="soft-box">
-          <h3 class="title is-5">Attribution is not just output quality</h3>
-          <div class="content">
-            <ul>
-              <li>Attribution quality is only partially correlated with generation quality.</li>
-              <li>In some QA settings, incorrect answers can still attend to relevant evidence.</li>
-              <li>This suggests attribution measures grounding behavior rather than simply mirroring final-answer correctness.</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div id="analysis-carousel" class="carousel results-carousel">
-    <div class="box m-5">
-      <div class="content has-text-centered">
-        <img src="static/images/curation.png" alt="curation" width="80%">
-        <p class="has-text-centered">
-          Removing any filtering component degrades performance.
-        </p>
-      </div>
-    </div>
-
-    <div class="box m-5">
-      <div class="content has-text-centered">
-        <img src="static/images/quality.png" alt="generation quality vs attribution quality" width="80%">
-        <p class="has-text-centered">
-          Attribution quality and generation quality are related but not strictly monotonic, indicating that attribution reflects how models ground their outputs, not just whether the final answer is correct.
-        </p>
-      </div>
-    </div>
-  </div>
-  </div>
-</section>
-
-<section class="section">
-  <div class="container is-max-desktop">
-    <div class="columns is-centered">
-      <div class="column is-four-fifths has-text-centered">
-        <h2 class="title is-3 section-title">Quick Start</h2>
-      </div>
-    </div>
-
-    <div class="columns is-variable is-5">
-      <div class="column is-4">
-        <div class="soft-box">
-          <h3 class="title is-5">Install from PyPI</h3>
-          <pre class="code-block"><code>pip install omnitrace</code></pre>
-        </div>
-        <div class="soft-box">
-          <h3 class="title is-5">Install from source</h3>
-          <pre class="code-block">
-            <code>
-git clone https://github.com/Jackie-2000/OmniTrace.git
+<section class="band" id="code">
+  <div class="wrap">
+    <div class="kicker">Code</div>
+    <h2>Attribute any answer in a few lines</h2>
+    <p class="lead">Supports Qwen2.5-Omni, MiniCPM-o 4.5, and Qwen3-Omni-30B-A3B. Any attribution method that ranks the same units can be scored with the same causal test.</p>
+    <div class="two">
+<pre class="code"><span class="c"># install (one environment per model family)</span>
+git clone https://github.com/UCSB-AI/OmniTrace.git
 cd OmniTrace
-pip install -e .
-            </code>
-          </pre>
-        </div>
-      </div>
-      <div class="column is-8">
-        <div class="soft-box">
-          <h3 class="title is-5">Core usage pattern</h3>
-          <pre class="code-block">
-            <code>
-from omnitrace import OmniTracer
+pip install -r requirements.txt
+python -m spacy download en_core_web_sm
 
-tracer = OmniTracer(model_name="Qwen/Qwen2.5-Omni-7B")
+<span class="c"># the three examples on this page</span>
+python scripts/demo.py
 
-# Example: audio input
-sample = {
-  "prompt": "Answer the question based on the audio provided. Explain your reasoning step by step.",
-  "question": [
-    {"text": "What was the last sound in the sequence?\nA. footsteps\nB. dog_barking\nC. camera_shutter_clicking\nD. tapping_on_glass"},
-    {"audio": "examples/media/b7701ab1-c37e-49f2-8ad9-7177fe0465e9.wav"}
-  ],
-}
+<span class="c"># paper runs + causal test</span>
+bash scripts/run_mmau.sh full
+bash scripts/run_mmau.sh causal</pre>
+<pre class="code"><span class="k">from</span> omnitrace <span class="k">import</span> OmniTrace
 
-result = tracer.trace(sample)
-            </code>
-          </pre>
-        </div>
-      </div>
+ot = OmniTrace(<span class="s">"qwen2.5-omni-7b"</span>)
+out = ot.trace({
+  <span class="s">"question"</span>: <span class="s">"What sport is the first speaker getting a scholarship for?"</span>,
+  <span class="s">"options"</span>: [<span class="s">"Basketball"</span>, <span class="s">"Soccer"</span>, <span class="s">"Baseball"</span>, <span class="s">"Softball"</span>],
+  <span class="s">"sources"</span>: [{<span class="s">"sid"</span>: <span class="s">"a0"</span>, <span class="s">"modality"</span>: <span class="s">"audio"</span>,
+               <span class="s">"path"</span>: <span class="s">"examples/media/427e55eb-4ab4-4bb0-8c8f-574f10097087.wav"</span>}],
+})
+<span class="k">for</span> s <span class="k">in</span> out[<span class="s">"sentences"</span>]:
+    print(s[<span class="s">"text"</span>], s[<span class="s">"spans"</span>] <span class="k">or</span> s[<span class="s">"sources"</span>])</pre>
     </div>
   </div>
 </section>
 
-<section class="section" id="bibtex">
-  <div class="container is-max-desktop content">
-    <h2 class="title is-3 has-text-centered section-title">BibTeX</h2>
-    <pre><code>
-      @misc{yan2026omnitraceunifiedframeworkgenerationtime,
-      title={OmniTrace: A Unified Framework for Generation-Time Attribution in Omni-Modal LLMs}, 
-      author={Qianqi Yan and Yichen Guo and Ching-Chen Kuo and Shan Jiang and Hang Yin and Yang Zhao and Xin Eric Wang},
-      year={2026},
-      eprint={2604.13073},
-      archivePrefix={arXiv},
-      primaryClass={cs.CL},
-      url={https://arxiv.org/abs/2604.13073}, 
-  }
-    </code></pre>
+<section id="bibtex">
+  <div class="wrap">
+    <h2>BibTeX</h2>
+    <div class="bib">
+      <button class="copy" id="copy-bib">Copy</button>
+<pre class="code" id="bib-text">@misc{yan2026omnitrace,
+  title         = {OmniTrace: A Unified Framework for Generation-Time Source Attribution in Omni-Modal LLMs},
+  author        = {Qianqi Yan and Yichen Guo and Ching-Chen Kuo and Shan Jiang and Hang Yin and Yang Zhao and Xin Eric Wang},
+  year          = {2026},
+  eprint        = {2604.13073},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CL},
+  url           = {https://arxiv.org/abs/2604.13073}
+}</pre>
+    </div>
   </div>
 </section>
 
-<footer class="footer">
-  <div class="content has-text-centered"></div>
-  <div class="columns is-centered">
-    <div class="column is-8">
-      <div class="content footer-note">
-        <p>
-          This website template is adapted from common academic project page layouts built with Bulma, including styles popularized by <a href="https://nerfies.github.io/">Nerfies</a> and related research websites.
-        </p>
-      </div>
-    </div>
+<footer>
+  <div class="wrap">
+    Example media come from NExT-GQA (VidOR), MMAU, and MMDocRAG and keep their original licenses. The first version of OmniTrace (argmax tracing + curation) is at <a href="https://github.com/UCSB-AI/OmniTrace/tree/v1.0">tag v1.0</a>.
   </div>
 </footer>
 
-<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bulma-carousel@4.0.24/dist/js/bulma-carousel.min.js"></script>
-<script>
-  document.addEventListener('DOMContentLoaded', () => {
-    if (window.bulmaCarousel) {
-      bulmaCarousel.attach();
-    }
-  });
-</script>
-
+<script src="static/js/site.js"></script>
 </body>
 </html>
