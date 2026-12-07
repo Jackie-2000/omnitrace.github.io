@@ -1,4 +1,4 @@
-/* OmniTrace project page: theme toggle, mass-vs-peaks illustration, example explorer. */
+/* OmniTrace project page: theme toggle, hero animation, mass-vs-peaks illustration, example explorer, scroll effects. */
 (function () {
   "use strict";
   const $ = (s, el) => (el || document).querySelector(s);
@@ -307,6 +307,7 @@
 
   fetch("static/examples/examples.json").then((r) => r.json()).then((d) => {
     state.data = d;
+    try { startStage(d); } catch (e) { console.error(e); }
     const tabs = $("#ex-tabs");
     d.examples.forEach((ex, i) => tabs.append(h("button", { onclick: () => selectExample(i) }, TAB_NAMES[ex.key] || ex.key)));
     const want = (location.hash.match(/ex=(\w+)/) || [])[1];
@@ -316,4 +317,138 @@
   }).catch(() => {
     $("#ex-media").textContent = "Could not load the examples (open the page through a web server, not as a local file).";
   });
+
+  /* ---------------- hero animation ----------------
+     Replays one real Qwen2.5-Omni sentence per modality: words appear, attention mass on each unit
+     builds up (the real per-sentence scores, split over the words), then the labelled units become the citation. */
+  const SCENES = [
+    { key: "video", sent: 3, name: "Video" },
+    { key: "audio", sent: 0, name: "Audio" },
+    { key: "document", sent: 1, name: "Document" },
+  ];
+  const short = (sid) => sid.replace("image", "img").replace("text", "txt");
+  function startStage(d) {
+    const lane = $("#stage-lane");
+    if (!lane) return;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const scenes = SCENES.map((sc) => {
+      const ex = d.examples.find((e) => e.key === sc.key);
+      if (!ex) return null;
+      const m = ex.models["qwen2.5-omni-7b"] || Object.values(ex.models)[0];
+      return Object.assign({ ex, m, row: m.sentences[sc.sent] }, sc);
+    }).filter(Boolean);
+    const tabs = $("#stage-tabs");
+    scenes.forEach((sc, i) => tabs.append(h("button", { onclick: () => play(i) }, sc.name)));
+    const steps = [...document.querySelectorAll("#stage-steps [data-s]")];
+    let idx = 0, timers = [], visible = true;
+    const at = (ms, fn) => timers.push(setTimeout(fn, ms));
+    const setStep = (k) => steps.forEach((el) => el.classList.toggle("on", +el.dataset.s <= k));
+
+    function unitMedia(sc, j) {
+      const ex = sc.ex, u = sc.m.units[j];
+      if (ex.key === "video") {
+        const f = ex.frames[Math.min(j, ex.frames.length - 1)];
+        return h("div", { class: "m" }, h("img", { src: "static/examples/" + f, alt: "" }));
+      }
+      if (ex.key === "audio") {
+        const w = ex.waveform, n = w.length, a = Math.floor((u.t0 / ex.duration) * n), b = Math.max(a + 1, Math.floor((Math.min(u.t1, ex.duration) / ex.duration) * n));
+        const gmax = Math.sqrt(Math.max(...w)) || 1, box = h("div", { class: "m wave" });
+        const k = 6, step = (b - a) / k;
+        for (let i = 0; i < k; i++) {
+          const seg = w.slice(Math.floor(a + i * step), Math.max(Math.floor(a + i * step) + 1, Math.floor(a + (i + 1) * step)));
+          const v = Math.sqrt(Math.max(0, ...seg)) / gmax;
+          box.append(h("b", { style: `height:${Math.max(4, v * 100)}%` }));
+        }
+        return box;
+      }
+      const q = ex.quotes.find((x) => x.sid === u.sid) || {};
+      if (q.image) return h("div", { class: "m doc-img" }, h("img", { src: "static/examples/" + q.image, alt: "" }));
+      const box = h("div", { class: "m doc-txt" });
+      for (let i = 0; i < 6; i++) box.append(h("i", { style: `width:${55 + rnd(j * 7 + i) * 45}%` }));
+      return box;
+    }
+
+    function play(i) {
+      timers.forEach(clearTimeout); timers = [];
+      idx = i;
+      const sc = scenes[i], ex = sc.ex, m = sc.m, row = sc.row, n = m.units.length;
+      [...tabs.children].forEach((b, k) => b.classList.toggle("on", k === i));
+      $("#stage-q").innerHTML = "";
+      $("#stage-q").append(h("span", null, "Q  "), cap(ex.question));
+
+      lane.innerHTML = "";
+      lane.style.gridTemplateColumns = `repeat(${n}, minmax(0, 1fr))`;
+      const cols = m.units.map((u, j) => {
+        const bar = h("b");
+        const col = h("div", { class: "u" }, unitMedia(sc, j), h("div", { class: "bar" }, bar),
+          ex.key === "document" ? h("div", { class: "tag" }, short(u.sid)) : null);
+        lane.append(col);
+        return { col, bar, media: col.firstChild };
+      });
+      const axisEl = $("#stage-axis"); axisEl.innerHTML = "";
+      if (ex.key === "document") axisEl.append(h("span", null, "15 quotes from one report"), h("span", null, "attention mass ↑"));
+      else axisEl.append(h("span", null, "0 s"), h("span", null, "one unit ≈ 1 s · attention mass ↑"), h("span", null, `${Math.round(ex.duration)} s`));
+
+      const text = row.text.replace(/^\d+\.\s*/, "");
+      const words = text.split(/\s+/);
+      const sentEl = $("#stage-sent"); sentEl.innerHTML = "";
+      const wEls = words.map((w) => { const e = h("span", { class: "w" }, w + " "); sentEl.append(e); return e; });
+      const cite = h("span", { class: "cite" }, ex.key === "document"
+        ? row.labels.map((j) => short(m.units[j].sid)).join(" · ")
+        : spansOf(m, row.labels).map(([a, b]) => `${fmt(a)}–${fmt(b)} s`).join(" · "));
+      sentEl.append(cite);
+
+      // split each unit's real score over the words with a fixed jitter, so totals equal the real scores
+      const wts = words.map((_, k) => 0.35 + rnd(k * 13 + i * 101));
+      const wsum = wts.reduce((a, b) => a + b, 0);
+      const smax = Math.max(...row.scores) || 1;
+      const cum = new Array(n).fill(0);
+      const paint = (frac) => cols.forEach((c, j) => {
+        const v = Math.min(1, (frac == null ? row.scores[j] : cum[j]) / smax);
+        c.bar.style.height = `${v * 100}%`;
+        c.media.style.opacity = (0.28 + 0.72 * v).toFixed(2);
+      });
+      const finish = () => {
+        wEls.forEach((e) => e.classList.add("in")); wEls.forEach((e) => e.classList.remove("cur"));
+        paint(null);
+        row.labels.forEach((j) => cols[j] && cols[j].col.classList.add("lab"));
+        cite.classList.add("in");
+        setStep(2);
+      };
+      if (reduce) { finish(); return; }
+
+      setStep(-1); paint(0);
+      const T0 = 500, DT = 150;
+      words.forEach((_, k) => at(T0 + k * DT, () => {
+        if (k > 0) wEls[k - 1].classList.remove("cur");
+        wEls[k].classList.add("in", "cur");
+        setStep(k < 2 ? 0 : 1);
+        for (let j = 0; j < n; j++) cum[j] += row.scores[j] * wts[k] / wsum;
+        paint(0);
+      }));
+      at(T0 + words.length * DT + 450, finish);
+      at(T0 + words.length * DT + 4200, () => { if (visible) play((idx + 1) % scenes.length); });
+    }
+    new IntersectionObserver((ents) => ents.forEach((e) => {
+      const was = visible; visible = e.isIntersecting;
+      if (visible && !was) play(idx);
+    }), { threshold: 0.2 }).observe($("#stage"));
+    play(0);
+  }
+
+  /* ---------------- nav + scroll effects ---------------- */
+  const nav = $("#nav");
+  new IntersectionObserver(([e]) => nav.classList.toggle("solid", !e.isIntersecting), { rootMargin: "-60px 0px 0px 0px" }).observe($("#top"));
+  const links = [...document.querySelectorAll(".nav .links a")];
+  const secObs = new IntersectionObserver((ents) => ents.forEach((e) => {
+    if (e.isIntersecting) links.forEach((a) => a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id));
+  }), { rootMargin: "-45% 0px -50% 0px" });
+  document.querySelectorAll("section[id]").forEach((sec) => secObs.observe(sec));
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
+    const els = document.querySelectorAll(".sec-head, .explorer, .compare, .steps, .peaks-wrap, .stats, .fig, .grid2, .bib");
+    const rObs = new IntersectionObserver((ents) => ents.forEach((e) => {
+      if (e.isIntersecting) { e.target.classList.add("shown"); rObs.unobserve(e.target); }
+    }), { rootMargin: "0px 0px -8% 0px" });
+    els.forEach((el) => { el.classList.add("reveal"); rObs.observe(el); });
+  }
 })();
